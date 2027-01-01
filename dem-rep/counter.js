@@ -1,5 +1,5 @@
 // Đếm Mike Tyson push-up từ 33 điểm cơ thể (MediaPipe Pose), máy đặt ngang hông.
-// Một rep = hít xuống (D) + co người về tường (T), rồi trở về tư thế duỗi thẳng (P).
+// Một rep = hít xuống (D), rồi co người về tường (T), rồi mở hông ra lại. P = tư thế duỗi, chỉ để hiển thị.
 (function(root){
 const ang=(a,b,c)=>{const u=[a.x-b.x,a.y-b.y],v=[c.x-b.x,c.y-b.y];
   return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/((Math.hypot(...u)*Math.hypot(...v))||1))))*180/Math.PI};
@@ -7,9 +7,9 @@ const SIDES=[[11,13,15,23,25,27],[12,14,16,24,26,28]];
 const LEVELS={easy:12,normal:0,strict:-12};
 class Counter{
   constructor(level){this.k=LEVELS[level]||0;this.reps=0;this.side=0;this.s=null;this.cand='';this.n=0;this.phase='';
-    this.down=this.tuck=false;this.first=this.last=null;this.frames=this.seen=0;this.range=[];this.hits={P:0,D:0,T:0}}
+    this.down=this.pend=this.lead=false;this.first=this.last=null;this.frames=this.seen=0;this.range=[];this.hits={P:0,D:0,T:0}}
   update(lm,w,h,t){
-    const r={seen:false,phase:this.phase,rep:false,down:this.down,tuck:this.tuck};
+    const r={seen:false,phase:this.phase,rep:false,down:this.down||this.pend,tuck:this.pend};
     if(!lm)return r;
     // Nhìn ngang thì hai bên cơ thể gần trùng nhau: mỗi khớp lấy bên nào thấy rõ hơn
     const V=i=>lm[i].visibility??1;
@@ -36,14 +36,17 @@ class Counter{
     if(c===this.cand)this.n++;else{this.cand=c;this.n=1}
     if(c&&this.n>=2&&c!==this.phase){
       this.phase=c;this.hits[c]++;
-      if(c==='D')this.down=true;
-      if(c==='T')this.tuck=true;
-      if(c!=='P'){this.first??=t}
-      if(c==='P'&&this.down&&this.tuck){this.reps++;this.down=this.tuck=false;this.last=t;r.rep=true}
+      if(c==='D'){if(this.pend)this.hit(t,r);this.down=true;this.first??=t}
+      if(c==='T'){if(this.down){this.down=false;this.pend=true}else if(!this.reps&&!this.pend)this.lead=true;if(this.lead)this.first??=t}
     }
-    r.phase=c?this.phase:'';r.down=this.down;r.tuck=this.tuck;
+    // Co xong, hông mở ra lại là tròn một rep; không bắt dừng ở tư thế duỗi thẳng
+    if(this.pend&&c!=='T'&&H>126-k/2)this.hit(t,r);
+    r.phase=c?this.phase:'';r.down=this.down||this.pend;r.tuck=this.pend;this.now=t;
     return r;
   }
+  hit(t,r){this.reps++;this.pend=false;this.last=t;if(r)r.rep=true}
+  // Khi bấm Stop: tính nốt rep cuối đang co, hoặc rep cuối của người tập co trước, hít sau
+  finish(){if(this.pend||(this.down&&this.lead&&this.reps)){this.down=false;this.hit(this.now)}return this.reps}
   get report(){const n=['Khuỷu','Hông','Gối','Nách','Tầm tay'];
     return `Thấy người ${this.frames?Math.round(this.seen/this.frames*100):0}% của ${this.frames} hình. Hít ${this.hits.D}, co ${this.hits.T}, duỗi ${this.hits.P}. `+
       this.range.map((m,i)=>`${n[i]} ${m[0]}-${m[1]}`).join(', ')}
