@@ -48,6 +48,7 @@ input,select{font-size:16px;min-height:48px;width:100%;border:1px solid var(--so
 #live video{opacity:.5}.mir{transform:scaleX(-1)}
 #big{position:absolute;inset:0;display:grid;place-items:center;font:400 min(78vh,72vw)/1 Anton,Impact,sans-serif;text-shadow:0 0 24px #000a;pointer-events:none}
 #big.pop{animation:pop .35s}@keyframes pop{from{transform:scale(1.25);color:#ffd23f}}
+#big.cd{font-size:min(34vh,34vw);color:#ffd23f}#big.go{font-size:min(40vh,34vw);color:#ffd23f}#unit{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);text-align:center;font:400 28px/1 Anton,Impact,sans-serif;text-shadow:0 1px 6px #000}
 #big.w3{font-size:min(70vh,50vw)}
 #msg{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;right:16px;text-align:center;font-weight:700;font-size:18px;text-shadow:0 1px 6px #000}
 .foot{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -102,10 +103,10 @@ textarea{width:100%;height:110px;font:13px/1.4 monospace;color:inherit;backgroun
   <div class="band"><div class="wrap"><h2>Cài đặt đếm</h2>
     <form id="sets">
       <label>Đếm ngược để vào vị trí<select id="s-cd"><option value="5">5 giây</option><option value="10">10 giây</option><option value="15">15 giây</option><option value="20">20 giây</option></select></label>
-      <label>Độ khắt khe<select id="s-lv"><option value="easy">Dễ tính</option><option value="normal">Vừa</option><option value="strict">Khắt khe</option></select></label>
+      <label>Độ khắt khe<select id="s-lv"><option value="easy">Người mới (dễ tính)</option><option value="normal">Đã quen bài</option><option value="strict">Khắt khe</option></select></label>
       <label>Camera<select id="s-cam"><option value="user">Trước (nhìn được số)</option><option value="environment">Sau</option></select></label>
       <label>Hiện góc đo khi tập<select id="s-dbg"><option value="">Tắt</option><option value="1">Bật</option></select></label>
-    </form><p class="soft">Nếu app đếm thiếu, chọn Dễ tính. Nếu đếm dư, chọn Khắt khe.</p></div></div>
+    </form><p class="soft">Mức Người mới chấp nhận hít chưa sâu, co người chưa hết và chưa duỗi thẳng hẳn. Nếu app đếm dư thì chọn mức cao hơn.</p></div></div>
   <div class="band"><div class="wrap"><h2>Sao lưu</h2>
     <p class="soft" style="margin:0">Xóa dữ liệu trình duyệt thì lịch sử sẽ mất, nên thỉnh thoảng anh lưu một bản.</p>
     <div class="acts"><button class="b" id="exp">Tải bản sao lưu</button><button class="g" id="imp">Khôi phục từ tệp</button></div>
@@ -117,7 +118,7 @@ textarea{width:100%;height:110px;font:13px/1.4 monospace;color:inherit;backgroun
 
 <div id="live" class="full" hidden>
   <video id="cam" playsinline muted></video><canvas id="ov"></canvas>
-  <div id="big" aria-live="off"></div><div id="msg" role="status"></div><div id="angv" hidden></div>
+  <div id="big" aria-live="off"></div><div id="unit"></div><div id="msg" role="status"></div><div id="angv" hidden></div>
   <div class="foot"><span class="chip" id="c-d">Hít</span><span class="chip" id="c-t">Co</span><button id="stop">Stop</button></div>
 </div>
 <div id="done" class="full" hidden></div>
@@ -127,8 +128,8 @@ textarea{width:100%;height:110px;font:13px/1.4 monospace;color:inherit;backgroun
 <script>
 {
 const $=i=>document.getElementById(i),KEY='demrep1';
-let S={p:{},c:{cd:'10',lv:'normal',cam:'user',dbg:''},sets:[],act:null};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.sets))S={...S,...d,c:{...S.c,...d.c}}}catch{}
+let S={p:{},v2:1,c:{cd:'10',lv:'easy',cam:'user',dbg:''},sets:[],act:null};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.sets))S={...S,...d,v2:1,c:{...S.c,...d.c,...(d.v2?{}:{lv:'easy'})}}}catch{}
 let warned=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!warned){warned=true;toast('Máy không cho lưu dữ liệu. Lịch sử sẽ mất khi đóng app.')}}};
 const pad=n=>String(n).padStart(2,'0'),dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -219,7 +220,7 @@ function load(){return det??=(async()=>{prog=0;
 let stream=null,run=0,ctr=null,lock=null;
 const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stream){wake();$('cam').play().catch(()=>{})}});
-const big=v=>{const b=$('big');b.textContent=v;b.classList.toggle('w3',String(v).length>2)};
+const big=(v,m='')=>{const b=$('big');b.textContent=v;b.className=m||(String(v).length>2?'w3':'');$('unit').textContent=m==='cd'?'GIÂY NỮA BẮT ĐẦU':m?'':v===''?'':'REP'};
 function off(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null;lock?.release?.().catch(()=>{});lock=null;$('live').hidden=true}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function start(){
@@ -238,8 +239,9 @@ async function start(){
     try{d=await loading}finally{clearInterval(iv)}}
   catch(e){console.error(e);if(me===run){off();toast('Chưa nạp được bộ nhận dáng người. Lỗi: '+String(e?.message||e).slice(0,140),'Đóng',()=>{},6e4)}return}
   if(me!==run)return;
-  for(let i=+S.c.cd;i>0;i--){$('msg').textContent='Vào vị trí hít đất, chân sát tường';big(i);await wait(1000);if(me!==run)return}
-  ctr=new RepCounter(S.c.lv);big(0);$('msg').textContent='Bắt đầu!';loop(d,v,me)}
+  for(let i=+S.c.cd;i>0;i--){$('msg').textContent='Chưa đếm rep. Vào vị trí hít đất, chân sát tường.';big(i,'cd');await wait(1000);if(me!==run)return}
+  ctr=new RepCounter(S.c.lv);$('msg').textContent='';big('TẬP!','go');loop(d,v,me);
+  await wait(1200);if(me===run&&ctr.reps===0)big(0)}
 function loop(d,v,me){const cv=$('ov'),g=cv.getContext('2d');let lt=-1,miss=0,ts=0;
   const go=()=>{if(me!==run)return;requestAnimationFrame(go);
     if(v.readyState<2||v.currentTime===lt)return;lt=v.currentTime;
