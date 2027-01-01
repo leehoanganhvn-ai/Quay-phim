@@ -1,0 +1,278 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' blob:">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Đếm Rep"><meta name="theme-color" content="#c4162a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px)}</style>
+<title>Đếm Rep Tyson</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b0d10);--ink:light-dark(#22090d,#fff1ee);--soft:light-dark(#77474d,#d9a9a8);--line:light-dark(#ecd6d6,#48262b);--red:light-dark(#c4162a,#a81225);--deep:light-dark(#8f0d1e,#6d0a18);--blue:light-dark(#1746b8,#8fb0ff);--onblue:light-dark(#fff,#0b1a44);--field:light-dark(#fbeeee,#2a1418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100%;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,.num{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.15;margin:0}
+.wrap{max-width:720px;margin:auto}
+.band{padding-block:24px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero{background:linear-gradient(var(--red),var(--deep));color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
+.hero h1{font-size:clamp(32px,9vw,48px)}.hero p{margin:4px 0 0}
+#fig{display:block;width:100%;height:auto;max-height:38vh;margin-top:12px}
+.start{width:100%;min-height:72px;background:#fff;color:#a81225;font:400 30px/1 Anton,Impact,sans-serif;margin-top:8px}
+.start:focus-visible{outline-color:#fff}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trio .num{font-size:clamp(34px,11vw,54px);color:var(--red)}:root[data-theme=dark] .trio .num{color:#ff8a8f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .trio .num{color:#ff8a8f}}
+.trio span,.soft{color:var(--soft);font-size:14px}
+h2{font-size:24px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding-block:8px}
+.row>:first-child{flex:1}
+.b{background:var(--blue);color:var(--onblue);font-weight:700;padding:10px 18px}
+.g{background:var(--field);font-weight:600;padding:10px 16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.acts button{flex:1 1 150px}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+nav button{flex:1;min-height:56px;font-weight:600;color:var(--soft)}nav button[aria-current=page]{background:var(--field);color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal small{color:var(--soft);font-size:13px}.cal button{padding:0;border-radius:8px}
+.cal .on{background:var(--red);color:#fff;font-weight:700}.cal .sel{box-shadow:0 0 0 3px var(--blue)}.cal .today{text-decoration:underline;text-underline-offset:4px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.ch button{width:48px;font-size:24px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input,select{font-size:16px;min-height:48px;width:100%;border:1px solid var(--soft);border-radius:10px;background:var(--bg);padding:8px 12px}
+.step{display:flex;align-items:center;gap:6px}.step button{width:44px;background:var(--field);font-size:22px;font-weight:700}.step b{min-width:2.2em;text-align:center;font-size:20px}
+.full{position:fixed;inset:0;z-index:20}
+#live{background:#0d0506;color:#fff;overflow:hidden}
+#live video,#live canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#live video{opacity:.5}.mir{transform:scaleX(-1)}
+#big{position:absolute;inset:0;display:grid;place-items:center;font:400 min(78vh,72vw)/1 Anton,Impact,sans-serif;text-shadow:0 0 24px #000a;pointer-events:none}
+#big.pop{animation:pop .35s}@keyframes pop{from{transform:scale(1.25);color:#ffd23f}}
+#big.w3{font-size:min(70vh,50vw)}
+#msg{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;right:16px;text-align:center;font-weight:700;font-size:18px;text-shadow:0 1px 6px #000}
+.foot{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.chip{background:#000a;border-radius:10px;padding:10px 14px;font-weight:700}.chip.on{background:#ffd23f;color:#22090d}
+#stop{background:#c4162a;color:#fff;font:400 28px/1 Anton,Impact,sans-serif;min-height:68px;flex:1 1 180px;max-width:420px}
+#angv{position:absolute;left:16px;top:25%;font-size:16px;background:#000a;padding:8px 12px;border-radius:8px;white-space:pre}
+#done{background:var(--bg);overflow:auto;padding-bottom:24px}
+#done .huge{font-size:clamp(110px,38vw,200px);color:#fff;line-height:1.05}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;max-width:560px;margin:auto}#toast span{flex:1}#toast button{font-weight:700;text-decoration:underline;padding:0 12px}
+ol{padding-left:1.2em;margin:0}li{margin-bottom:6px}
+textarea{width:100%;height:110px;font:13px/1.4 monospace;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:12px}
+@media(prefers-reduced-motion:reduce){#big.pop{animation:none}}
+</style></head><body>
+
+<main id="v-home">
+  <div class="band hero"><div class="wrap">
+    <h1>Mike Tyson push-up</h1>
+    <p id="sub">Camera chỉ bật sau khi bấm Start.</p>
+    <svg id="fig" viewBox="0 0 400 190" role="img" aria-label="Hình minh họa: hít đất, co người về phía tường, rồi duỗi thẳng ra"></svg>
+    <button class="start" id="start">Start</button>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <h2>Hôm nay</h2><div class="trio" id="today"></div>
+    <div class="acts"><button class="g" id="resume" hidden>Hoàn thành buổi tập đang dở</button></div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap">
+    <h2>Cách đặt máy</h2>
+    <ol><li>Đặt máy nằm ngang, dựng vững, cao ngang hông anh và nhìn thẳng vào bên hông.</li><li>Để máy cách khoảng 2,5 mét, sao cho thấy cả người từ chân tường tới đầu.</li><li>Một rep là hít xuống, co người về phía tường, rồi duỗi thẳng lại. Thiếu một bước thì không tính.</li></ol>
+  </div></div>
+</main>
+
+<main id="v-log" hidden>
+  <div class="band"><div class="wrap"><h1 style="font-size:36px;margin-bottom:16px">Lịch sử tập</h1>
+    <div class="trio" id="total" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div></div></div>
+  <div class="band"><div class="wrap">
+    <div class="ch"><button id="prev" aria-label="Tháng trước">‹</button><h2 id="mon" style="margin:0"></h2><button id="next" aria-label="Tháng sau">›</button></div>
+    <div class="cal" id="cal"></div>
+  </div></div>
+  <div class="band"><div class="wrap"><h2 id="dayh"></h2><div id="day"></div></div></div>
+</main>
+
+<main id="v-me" hidden>
+  <div class="band"><div class="wrap"><h1 style="font-size:36px;margin-bottom:6px">Hồ sơ người tập</h1>
+    <p class="soft" style="margin:0 0 16px">Dùng để ước tính calo. Chỉ lưu trên máy này.</p>
+    <form id="prof">
+      <label>Chiều cao (cm)<input id="f-h" type="number" inputmode="decimal" min="100" max="250" step="any"></label>
+      <label>Cân nặng (kg)<input id="f-w" type="number" inputmode="decimal" min="25" max="300" step="any"></label>
+      <label>Tuổi<input id="f-a" type="number" inputmode="numeric" min="10" max="100"></label>
+      <label>Giới tính<select id="f-g"><option value="">Chọn</option><option value="m">Nam</option><option value="f">Nữ</option></select></label>
+    </form>
+    <p class="soft" id="calnote"></p></div></div>
+  <div class="band"><div class="wrap"><h2>Cài đặt đếm</h2>
+    <form id="sets">
+      <label>Đếm ngược để vào vị trí<select id="s-cd"><option value="5">5 giây</option><option value="10">10 giây</option><option value="15">15 giây</option><option value="20">20 giây</option></select></label>
+      <label>Độ khắt khe<select id="s-lv"><option value="easy">Dễ tính</option><option value="normal">Vừa</option><option value="strict">Khắt khe</option></select></label>
+      <label>Camera<select id="s-cam"><option value="user">Trước (nhìn được số)</option><option value="environment">Sau</option></select></label>
+      <label>Hiện góc đo khi tập<select id="s-dbg"><option value="">Tắt</option><option value="1">Bật</option></select></label>
+    </form><p class="soft">Nếu app đếm thiếu, chọn Dễ tính. Nếu đếm dư, chọn Khắt khe.</p></div></div>
+  <div class="band"><div class="wrap"><h2>Sao lưu</h2>
+    <p class="soft" style="margin:0">Xóa dữ liệu trình duyệt thì lịch sử sẽ mất, nên thỉnh thoảng anh lưu một bản.</p>
+    <div class="acts"><button class="b" id="exp">Tải bản sao lưu</button><button class="g" id="imp">Khôi phục từ tệp</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <textarea id="raw" readonly hidden aria-label="Nội dung sao lưu"></textarea></div></div>
+</main>
+
+<nav><button data-v="home">Tập</button><button data-v="log">Lịch sử</button><button data-v="me">Hồ sơ</button></nav>
+
+<div id="live" class="full" hidden>
+  <video id="cam" playsinline muted></video><canvas id="ov"></canvas>
+  <div id="big" aria-live="off"></div><div id="msg" role="status"></div><div id="angv" hidden></div>
+  <div class="foot"><span class="chip" id="c-d">Hít</span><span class="chip" id="c-t">Co</span><button id="stop">Stop</button></div>
+</div>
+<div id="done" class="full" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="counter.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='demrep1';
+let S={p:{},c:{cd:'10',lv:'normal',cam:'user',dbg:''},sets:[],act:null};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.sets))S={...S,...d,c:{...S.c,...d.c}}}catch{}
+let warned=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!warned){warned=true;toast('Máy không cho lưu dữ liệu. Lịch sử sẽ mất khi đóng app.')}}};
+const pad=n=>String(n).padStart(2,'0'),dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nf=n=>Math.round(n).toLocaleString('vi-VN');
+// Calo: BMR Mifflin-St Jeor x 8 MET (hít đất, gắng sức cao) x thời gian thực tập
+const ready=()=>S.p.h>0&&S.p.w>0&&S.p.a>0&&S.p.g;
+const kcal=sec=>ready()?(10*S.p.w+6.25*S.p.h-5*S.p.a+(S.p.g==='m'?5:-161))/1440*8*sec/60:null;
+const kOf=s=>s.k??kcal(s.sec)??0;
+const sum=a=>({sets:a.length,reps:a.reduce((n,s)=>n+s.reps,0),k:a.reduce((n,s)=>n+kOf(s),0),days:new Set(a.map(s=>dk(s.t))).size});
+const kt=k=>ready()||k>0?(k>0&&k<10?k.toLocaleString('vi-VN',{maximumFractionDigits:1}):nf(k)):'–';
+const cell=(n,l)=>`<div><div class="num">${n}</div><span>${l}</span></div>`;
+let tt;function toast(m,act,fn,ms=6000){const e=$('toast');e.innerHTML='<span></span>';e.firstChild.textContent=m;
+  if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{e.hidden=true;fn()};e.append(b)}
+  e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,ms)}
+
+/* Màn hình */
+let view='home',cur=new Date(),sel=dk(Date.now());cur.setDate(1);
+function show(v){view=v;for(const k of['home','log','me'])$('v-'+k).hidden=k!==v;
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  scrollTo(0,0);render()}
+function render(){
+  const a=sum(S.sets.filter(s=>dk(s.t)===dk(Date.now())));
+  $('today').innerHTML=cell(a.sets,'set')+cell(nf(a.reps),'rep')+cell(kt(a.k),ready()?'calo ước tính':'calo, cần điền Hồ sơ');
+  $('resume').hidden=!S.sets.some(s=>s.s===S.act);
+  const t=sum(S.sets);
+  $('total').innerHTML=cell(t.days,'ngày đã tập')+cell(nf(t.sets),'set')+cell(nf(t.reps),'rep')+cell(kt(t.k),'calo ước tính');
+  $('calnote').textContent=ready()?`Ước tính khoảng ${kcal(60).toLocaleString('vi-VN',{maximumFractionDigits:1})} calo cho mỗi phút tập, không tính lúc nghỉ giữa các set.`:'Điền đủ bốn ô để app bắt đầu tính calo.';
+  calendar();day()}
+function calendar(){const y=cur.getFullYear(),m=cur.getMonth();$('mon').textContent=`Tháng ${m+1}, ${y}`;
+  const on=new Set(S.sets.map(s=>dk(s.t))),lead=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),now=dk(Date.now());
+  $('cal').innerHTML=['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<small>${d}</small>`).join('')+'<i></i>'.repeat(lead)+Array.from({length:n},(_,i)=>{
+    const k=`${y}-${pad(m+1)}-${pad(i+1)}`;return`<button data-d="${k}" class="${on.has(k)?'on ':''}${k===sel?'sel ':''}${k===now?'today':''}" aria-label="Ngày ${i+1}${on.has(k)?', có tập':''}">${i+1}</button>`}).join('')}
+function setRows(box,list){box.innerHTML='';list.forEach((s,i)=>{const r=document.createElement('div');r.className='row';
+  const d=new Date(s.t);r.innerHTML=`<div><b>Set ${i+1}</b><div class="soft">${pad(d.getHours())}:${pad(d.getMinutes())}, ${Number(s.sec)||0} giây</div></div><div class="step"><button aria-label="Bớt một rep">−</button><b>${Number(s.reps)}</b><button aria-label="Thêm một rep">+</button></div><button aria-label="Xóa set ${i+1}" class="soft">Xóa</button>`;
+  const[a,b,x]=r.querySelectorAll('button');const ch=n=>{s.reps=Math.max(0,s.reps+n);save();refresh()};
+  a.onclick=()=>ch(-1);b.onclick=()=>ch(1);
+  x.onclick=()=>{const at=S.sets.indexOf(s);S.sets.splice(at,1);save();refresh();toast('Đã xóa một set.','Hoàn tác',()=>{S.sets.splice(at,0,s);save();refresh()})};
+  box.append(r)})}
+function day(){const l=S.sets.filter(s=>dk(s.t)===sel),[y,m,d]=sel.split('-').map(Number),a=sum(l);
+  $('dayh').textContent=`Ngày ${d}/${m}/${y}`;
+  if(!l.length){$('day').innerHTML='<p class="soft">Chưa có set nào trong ngày này.</p>';return}
+  setRows($('day'),l);$('day').insertAdjacentHTML('afterbegin',`<p>${a.sets} set, ${nf(a.reps)} rep${ready()?`, khoảng ${kt(a.k)} calo`:''}.</p>`)}
+let doneFn=null;const refresh=()=>{render();doneFn?.()};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;calendar();day()}};
+$('prev').onclick=()=>{cur.setMonth(cur.getMonth()-1);calendar()};$('next').onclick=()=>{cur.setMonth(cur.getMonth()+1);calendar()};
+for(const[f,k]of[['f-h','h'],['f-w','w'],['f-a','a'],['f-g','g']]){$(f).value=S.p[k]??'';$(f).oninput=()=>{S.p[k]=k==='g'?$(f).value:Number($(f).value)||null;save();render()}}
+const fillC=()=>{for(const k of['cd','lv','cam','dbg'])$('s-'+k).value=S.c[k]};fillC();
+for(const k of['cd','lv','cam','dbg'])$('s-'+k).onchange=()=>{S.c[k]=$('s-'+k).value;save()};
+for(const f of['prof','sets'])$(f).onsubmit=e=>e.preventDefault();
+
+/* Sao lưu */
+$('exp').onclick=async()=>{const data=JSON.stringify(S),name=`dem-rep-${dk(Date.now())}.json`;
+  const raw=()=>{$('raw').hidden=false;$('raw').value=data;$('raw').select();toast('Chép nội dung trong khung và cất lại.')};
+  if(!window.claude?.use){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click();return}
+  try{const d=await window.claude.use('downloads');if(!d)return raw();await d.save({filename:name,data})}catch{raw()}};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.sets))throw 0;
+    const ok=d.sets.filter(s=>s&&isFinite(s.t)&&isFinite(s.reps)&&isFinite(s.sec)).map(s=>({id:String(s.id),s:String(s.s),t:+s.t,reps:+s.reps,sec:+s.sec,...(isFinite(s.k)&&s.k!=null?{k:+s.k}:{})}));
+    const have=new Set(S.sets.map(s=>s.id)),add=ok.filter(s=>!have.has(s.id));S.sets=[...S.sets,...add].sort((a,b)=>a.t-b.t);
+    if(!ready()&&d.p){for(const k of['h','w','a'])S.p[k]=Number(d.p[k])||null;S.p.g=d.p.g==='m'||d.p.g==='f'?d.p.g:''}
+    for(const[f,k]of[['f-h','h'],['f-w','w'],['f-a','a'],['f-g','g']])$(f).value=S.p[k]??'';
+    save();render();toast(`Đã khôi phục ${add.length} set.`)}catch{toast('Tệp này không phải bản sao lưu của app.')}};
+
+/* Hình minh họa: lặp hít xuống, duỗi, co, duỗi */
+const fig=$('fig'),px=p=>[40+p[0]*205,168-p[1]*205];
+function pose(P){const[s,e,w,h,k,a]=P.map(px),L=(a,b,w,c)=>`<path d="M${a}L${b}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const dx=s[0]-h[0],dy=s[1]-h[1],n=Math.hypot(dx,dy),hd=[s[0]+dx/n*27,s[1]+dy/n*27-5];
+  return`<rect width="28" height="174" fill="#fff" opacity=".9"/><path d="M0 62H28M0 118H28M14 0V62M20 62V118M9 118V174" stroke="#a81225" stroke-width="2"/><rect y="174" width="400" height="16" fill="#1746b8"/><path d="M34 174H352" stroke="#ffd23f" stroke-width="4"/>
+  ${L(k,a,15,'#ffc9a8')}${L(h,k,21,'#17101a')}${L(h,s,31,'#ffc9a8')}${L(h,[h[0]+dx*.16,h[1]+dy*.16],31,'#17101a')}${L(s,e,14,'#f2ad87')}${L(e,w,12,'#f2ad87')}${L(w,[w[0]+9,w[1]],11,'#fff')}${L(a,[a[0]-4,a[1]+7],13,'#17101a')}<circle cx="${hd[0]}" cy="${hd[1]}" r="15" fill="#ffc9a8"/><path d="M${hd[0]-13} ${hd[1]-4}a15 15 0 0 1 27-2z" fill="#17101a"/>`}
+const SEQ=['P','D','P','T'],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const frame=t=>{if(view==='home'&&$('live').hidden&&$('done').hidden){const u=t/900,i=Math.floor(u)%4,f=Math.min(1,(u%1)*1.25);fig.innerHTML=pose(mixPose(SEQ[i],SEQ[(i+1)%4],.5-.5*Math.cos(Math.PI*f)))}requestAnimationFrame(frame)};
+fig.innerHTML=pose(mixPose('P','D',0));if(!still)requestAnimationFrame(frame);
+
+/* Bộ nhận dáng người, chạy trên máy */
+let det=null,prog=0;const TOTAL=19e6;
+async function get(u){let r;try{r=await fetch(u)}catch{throw Error(u+' (bị chặn hoặc mất mạng)')}if(!r.ok)throw Error(u+' (mã '+r.status+')');const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);prog+=value.length}
+  return new Uint8Array(await new Blob(c).arrayBuffer())}
+function load(){return det??=(async()=>{prog=0;
+  const[lib,wasm,model]=await Promise.all([import(new URL('vision.js',document.baseURI).href).catch(()=>{throw Error('vision.js')}),get('vision_wasm_internal.wasm'),get('pose.task')]);
+  // Đưa thẳng dữ liệu đã tải cho thư viện, không tải lại và không cần địa chỉ blob
+  const url=new URL('vision_wasm_internal.wasm',document.baseURI).href;window.Module={wasmBinary:wasm,locateFile:()=>url};
+  const mk=d=>(window.Module={wasmBinary:wasm,locateFile:()=>url},lib.PoseLandmarker.createFromOptions({wasmLoaderPath:new URL('vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:url},{baseOptions:{modelAssetBuffer:model.slice(),delegate:d},runningMode:'VIDEO',numPoses:1}));
+  try{return await mk('GPU')}catch{return await mk('CPU')}})().catch(e=>{det=null;throw e})}
+
+/* Tập */
+let stream=null,run=0,ctr=null,lock=null;
+const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stream){wake();$('cam').play().catch(()=>{})}});
+const big=v=>{const b=$('big');b.textContent=v;b.classList.toggle('w3',String(v).length>2)};
+function off(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null;lock?.release?.().catch(()=>{});lock=null;$('live').hidden=true}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function start(){
+  if(stream)return;$('done').hidden=true;doneFn=null;
+  const me=++run;ctr=null;big('');$('angv').hidden=true;$('msg').textContent='Đang mở camera…';$('live').hidden=false;
+  $('c-d').classList.remove('on');$('c-t').classList.remove('on');$('ov').width=$('ov').width;
+  const loading=load();loading.catch(()=>{});
+  let st;try{if(!navigator.mediaDevices)throw{name:'NA'};
+    st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:S.c.cam,width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}})}
+  catch(e){if(me!==run)return;off();toast(e.name==='NotFoundError'?'Không tìm thấy camera trên máy này.':e.name==='NotAllowedError'?'Camera chưa được phép. Anh cho phép camera rồi bấm Start lại.':'Không mở được camera. Anh mở link bằng Safari rồi thử lại.');return}
+  if(me!==run){st.getTracks().forEach(t=>t.stop());return}
+  stream=st;const v=$('cam');v.srcObject=st;wake();
+  const mir=S.c.cam==='user';v.classList.toggle('mir',mir);$('ov').classList.toggle('mir',mir);
+  let d;try{await v.play();
+    const iv=setInterval(()=>{if(me===run)$('msg').textContent=`Đang tải bộ nhận dáng người, ${Math.min(99,Math.round(prog/TOTAL*100))}%. Chỉ tải lần đầu.`},200);
+    try{d=await loading}finally{clearInterval(iv)}}
+  catch(e){console.error(e);if(me===run){off();toast('Chưa nạp được bộ nhận dáng người. Lỗi: '+String(e?.message||e).slice(0,140),'Đóng',()=>{},6e4)}return}
+  if(me!==run)return;
+  for(let i=+S.c.cd;i>0;i--){$('msg').textContent='Vào vị trí hít đất, chân sát tường';big(i);await wait(1000);if(me!==run)return}
+  ctr=new RepCounter(S.c.lv);big(0);$('msg').textContent='Bắt đầu!';loop(d,v,me)}
+function loop(d,v,me){const cv=$('ov'),g=cv.getContext('2d');let lt=-1,miss=0,ts=0;
+  const go=()=>{if(me!==run)return;requestAnimationFrame(go);
+    if(v.readyState<2||v.currentTime===lt)return;lt=v.currentTime;
+    const w=v.videoWidth,h=v.videoHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    ts=Math.max(ts+1,performance.now());let res;try{res=d.detectForVideo(v,ts)}catch(e){console.error(e);return}
+    const lm=res.landmarks[0],r=ctr.update(lm,w,h,ts);g.clearRect(0,0,w,h);
+    if(r.seen){miss=0;const P=r.ids.map(i=>[lm[i].x*w,lm[i].y*h]);g.lineWidth=w/90;g.lineCap='round';g.strokeStyle='#ffd23f';
+      for(const[a,b]of[[2,1],[1,0],[0,3],[3,4],[4,5]]){g.beginPath();g.moveTo(...P[a]);g.lineTo(...P[b]);g.stroke()}$('msg').textContent=''}
+    else if(++miss>12)$('msg').textContent='Chưa thấy đủ tay, hông và chân. Anh lùi máy ra xa thêm.';
+    $('c-d').classList.toggle('on',r.down);$('c-t').classList.toggle('on',r.tuck);
+    if(S.c.dbg){$('angv').hidden=false;$('angv').textContent=r.angles?`Khuỷu ${r.angles[0]}°\nHông ${r.angles[1]}°\nGối ${r.angles[2]}°\n${{D:'Hít',T:'Co',P:'Duỗi'}[r.phase]||'…'}`:'…'}
+    if(r.rep){big(ctr.reps);const b=$('big');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}};
+  go()}
+$('start').onclick=start;
+$('stop').onclick=()=>{const c=ctr;off();if(!c){show('home');return}
+  const live=S.sets.filter(s=>s.s===S.act).at(-1);if(!S.act||!live||Date.now()-live.t>3*36e5)S.act='b'+Date.now();
+  const s={id:'s'+Date.now(),s:S.act,t:Date.now(),reps:c.reps,sec:c.seconds},k=kcal(s.sec);if(k!=null)s.k=k;
+  S.sets.push(s);save();render();setDone(s)};
+function setDone(s){const e=$('done');doneFn=()=>{const i=S.sets.filter(x=>x.s===s.s).indexOf(s);
+  e.innerHTML=`<div class="band hero"><div class="wrap"><h1>Xong set ${i+1}</h1><div class="num huge">${s.reps}</div><p>rep${kOf(s)>0?`, khoảng ${kt(kOf(s))} calo`:''}</p></div></div>
+  <div class="band"><div class="wrap"><div class="row" style="border:0"><span>Đếm sai thì sửa ở đây</span><div class="step"><button id="m" aria-label="Bớt một rep">−</button><b>${s.reps}</b><button id="p" aria-label="Thêm một rep">+</button></div></div>
+  <div class="acts"><button class="b" id="again">Tập set tiếp theo</button><button class="g" id="fin">Hoàn thành buổi tập</button></div><div class="acts"><button class="soft" id="drop">Bỏ set này</button></div></div></div>`;
+  const ch=n=>{s.reps=Math.max(0,s.reps+n);save();refresh()};$('m').onclick=()=>ch(-1);$('p').onclick=()=>ch(1);
+  $('again').onclick=start;$('fin').onclick=()=>finish(s.s);
+  $('drop').onclick=()=>{S.sets=S.sets.filter(x=>x!==s);save();close();toast('Đã bỏ set vừa rồi.','Hoàn tác',()=>{S.sets.push(s);S.sets.sort((a,b)=>a.t-b.t);save();render()})}};
+  doneFn();e.hidden=false;e.scrollTop=0}
+function close(){$('done').hidden=true;doneFn=null;show('home')}
+function finish(id){const e=$('done');S.act=null;save();doneFn=()=>{const l=S.sets.filter(x=>x.s===id),a=sum(l);
+  e.innerHTML=`<div class="band hero"><div class="wrap"><h1>Hoàn thành buổi tập</h1><div style="display:flex;gap:10vw;margin-top:12px"><div><div class="num huge" style="font-size:clamp(90px,28vw,160px)">${a.sets}</div>set</div><div><div class="num huge" style="font-size:clamp(90px,28vw,160px)">${a.reps}</div>rep</div></div>${a.k>0?`<p>Khoảng ${kt(a.k)} calo</p>`:''}</div></div>
+  <div class="band"><div class="wrap"><div id="sl"></div><div class="acts"><button class="b" id="ok">Xong</button></div></div></div>`;
+  setRows($('sl'),l);$('ok').onclick=close};doneFn();e.hidden=false;e.scrollTop=0;render()}
+$('resume').onclick=()=>finish(S.act);
+show('home');setTimeout(()=>load().catch(()=>{}),1500);
+}
+</script>
+<script>navigator.serviceWorker?.register('sw.js').catch(()=>{})</script></body></html>
