@@ -7,32 +7,35 @@ const SIDES=[[11,13,15,23,25,27],[12,14,16,24,26,28]];
 const LEVELS={easy:12,normal:0,strict:-12};
 class Counter{
   constructor(level){this.k=LEVELS[level]||0;this.reps=0;this.side=0;this.s=null;this.cand='';this.n=0;this.phase='';
-    this.down=this.tuck=false;this.first=this.last=null}
+    this.down=this.tuck=false;this.first=this.last=null;this.frames=this.seen=0;this.range=[];this.hits={P:0,D:0,T:0}}
   update(lm,w,h,t){
     const r={seen:false,phase:this.phase,rep:false,down:this.down,tuck:this.tuck};
     if(!lm)return r;
-    const vis=SIDES.map(s=>Math.min(...s.map(i=>lm[i].visibility??1))+s.reduce((a,i)=>a+(lm[i].visibility??1),0)/6);
-    if(vis[1-this.side]>vis[this.side]+.25){this.side=1-this.side;this.s=null}
-    const ids=SIDES[this.side],p=ids.map(i=>({x:lm[i].x*w,y:lm[i].y*h,v:lm[i].visibility??1}));
-    r.ids=ids;
-    if(p.some(q=>q.v<.3))return r;
-    r.seen=true;
+    // Nhìn ngang thì hai bên cơ thể gần trùng nhau: mỗi khớp lấy bên nào thấy rõ hơn
+    const V=i=>lm[i].visibility??1;
+    const sumV=SIDES.map(q=>q.reduce((a,i)=>a+V(i),0));
+    if(sumV[1-this.side]>sumV[this.side]+.6)this.side=1-this.side;
+    const ids=SIDES[this.side].map((i,j)=>{const o=SIDES[1-this.side][j];return V(i)<.5&&V(o)>V(i)+.2?o:i});
+    const p=ids.map(i=>({x:lm[i].x*w,y:lm[i].y*h,v:V(i)}));
+    r.ids=ids;this.frames++;
+    if(p.slice(0,5).some(q=>q.v<.15))return r;
+    r.seen=true;this.seen++;
     const [sh,el,wr,hi,kn,an]=p,torso=Math.hypot(sh.x-hi.x,sh.y-hi.y)||1;
-    const now=[ang(sh,el,wr),ang(sh,hi,kn),ang(hi,kn,an)];
+    // Khuỷu, hông, gối, nách (hông-vai-cổ tay) và tầm với tay so với thân. Không phụ thuộc hướng cầm máy.
+    const now=[ang(sh,el,wr),ang(sh,hi,kn),ang(hi,kn,an),ang(hi,sh,wr),Math.hypot(sh.x-wr.x,sh.y-wr.y)/torso*100];
     this.s=this.s?this.s.map((v,i)=>v+(now[i]-v)*.6):now;
-    const [E,H,K]=this.s,k=this.k;
+    const [E,H,K,A,R]=this.s,k=this.k;
     r.angles=this.s.map(Math.round);
-    const handsDown=Math.abs(wr.y-an.y)<torso*.65;              // tay và chân cùng nằm trên sàn
-    const tilt=Math.atan2(Math.abs(sh.y-an.y),Math.abs(sh.x-an.x))*180/Math.PI;
+    r.angles.forEach((v,i)=>{const m=this.range[i]??=[v,v];m[0]=Math.min(m[0],v);m[1]=Math.max(m[1],v)});
     let c='';
-    if(handsDown){
-      if(H<108+k&&K<122+k&&E>132-k)c='T';
-      else if(tilt<40&&H>132-k&&K>128-k&&E<108+k)c='D';
-      else if(tilt<45&&H>146-k&&K>144-k&&E>144-k)c='P';
+    if(A>112-k&&H<122+k&&K<138+k&&R>68-k)c='T';
+    else if(H>132-k&&K>126-k&&A<112+k){
+      if(E<112+k||R<66+k)c='D';
+      else if(A>35&&H>138-k&&E>128-k&&R>78-k)c='P';
     }
     if(c===this.cand)this.n++;else{this.cand=c;this.n=1}
     if(c&&this.n>=2&&c!==this.phase){
-      this.phase=c;
+      this.phase=c;this.hits[c]++;
       if(c==='D')this.down=true;
       if(c==='T')this.tuck=true;
       if(c!=='P'){this.first??=t}
@@ -41,6 +44,9 @@ class Counter{
     r.phase=c?this.phase:'';r.down=this.down;r.tuck=this.tuck;
     return r;
   }
+  get report(){const n=['Khuỷu','Hông','Gối','Nách','Tầm tay'];
+    return `Thấy người ${this.frames?Math.round(this.seen/this.frames*100):0}% của ${this.frames} hình. Hít ${this.hits.D}, co ${this.hits.T}, duỗi ${this.hits.P}. `+
+      this.range.map((m,i)=>`${n[i]} ${m[0]}-${m[1]}`).join(', ')}
   get seconds(){return this.reps&&this.last?Math.max(1,Math.round((this.last-this.first)/1000)):0}
 }
 // Dáng mẫu: dùng cho hình minh họa và để kiểm tra bộ đếm

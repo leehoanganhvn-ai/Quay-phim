@@ -212,7 +212,7 @@ function load(){return det??=(async()=>{prog=0;
   const[lib,wasm,model]=await Promise.all([import(new URL('vision.js',document.baseURI).href).catch(()=>{throw Error('vision.js')}),get('vision_wasm_internal.wasm'),get('pose.task')]);
   // Đưa thẳng dữ liệu đã tải cho thư viện, không tải lại và không cần địa chỉ blob
   const url=new URL('vision_wasm_internal.wasm',document.baseURI).href;window.Module={wasmBinary:wasm,locateFile:()=>url};
-  const mk=d=>(window.Module={wasmBinary:wasm,locateFile:()=>url},lib.PoseLandmarker.createFromOptions({wasmLoaderPath:new URL('vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:url},{baseOptions:{modelAssetBuffer:model.slice(),delegate:d},runningMode:'VIDEO',numPoses:1}));
+  const mk=d=>(window.Module={wasmBinary:wasm,locateFile:()=>url},lib.PoseLandmarker.createFromOptions({wasmLoaderPath:new URL('vision_wasm_internal.js',document.baseURI).href,wasmBinaryPath:url},{baseOptions:{modelAssetBuffer:model.slice(),delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.3,minPosePresenceConfidence:.3,minTrackingConfidence:.3}));
   try{return await mk('GPU')}catch{return await mk('CPU')}})().catch(e=>{det=null;throw e})}
 
 /* Tập */
@@ -250,18 +250,19 @@ function loop(d,v,me){const cv=$('ov'),g=cv.getContext('2d');let lt=-1,miss=0,ts
       for(const[a,b]of[[2,1],[1,0],[0,3],[3,4],[4,5]]){g.beginPath();g.moveTo(...P[a]);g.lineTo(...P[b]);g.stroke()}$('msg').textContent=''}
     else if(++miss>12)$('msg').textContent='Chưa thấy đủ tay, hông và chân. Anh lùi máy ra xa thêm.';
     $('c-d').classList.toggle('on',r.down);$('c-t').classList.toggle('on',r.tuck);
-    if(S.c.dbg){$('angv').hidden=false;$('angv').textContent=r.angles?`Khuỷu ${r.angles[0]}°\nHông ${r.angles[1]}°\nGối ${r.angles[2]}°\n${{D:'Hít',T:'Co',P:'Duỗi'}[r.phase]||'…'}`:'…'}
+    if(S.c.dbg){$('angv').hidden=false;$('angv').textContent=r.angles?`Khuỷu ${r.angles[0]}°\nHông ${r.angles[1]}°\nGối ${r.angles[2]}°\nNách ${r.angles[3]}°\nTầm tay ${r.angles[4]}\n${{D:'Hít',T:'Co',P:'Duỗi'}[r.phase]||'…'}`:'…'}
     if(r.rep){big(ctr.reps);const b=$('big');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}};
   go()}
 $('start').onclick=start;
 $('stop').onclick=()=>{const c=ctr;off();if(!c){show('home');return}
   const live=S.sets.filter(s=>s.s===S.act).at(-1);if(!S.act||!live||Date.now()-live.t>3*36e5)S.act='b'+Date.now();
-  const s={id:'s'+Date.now(),s:S.act,t:Date.now(),reps:c.reps,sec:c.seconds},k=kcal(s.sec);if(k!=null)s.k=k;
+  const s={id:'s'+Date.now(),s:S.act,t:Date.now(),reps:c.reps,sec:c.seconds},k=kcal(s.sec);if(k!=null)s.k=k;s.r=c.report;
   S.sets.push(s);save();render();setDone(s)};
 function setDone(s){const e=$('done');doneFn=()=>{const i=S.sets.filter(x=>x.s===s.s).indexOf(s);
   e.innerHTML=`<div class="band hero"><div class="wrap"><h1>Xong set ${i+1}</h1><div class="num huge">${s.reps}</div><p>rep${kOf(s)>0?`, khoảng ${kt(kOf(s))} calo`:''}</p></div></div>
   <div class="band"><div class="wrap"><div class="row" style="border:0"><span>Đếm sai thì sửa ở đây</span><div class="step"><button id="m" aria-label="Bớt một rep">−</button><b>${s.reps}</b><button id="p" aria-label="Thêm một rep">+</button></div></div>
-  <div class="acts"><button class="b" id="again">Tập set tiếp theo</button><button class="g" id="fin">Hoàn thành buổi tập</button></div><div class="acts"><button class="soft" id="drop">Bỏ set này</button></div></div></div>`;
+  <div class="acts"><button class="b" id="again">Tập set tiếp theo</button><button class="g" id="fin">Hoàn thành buổi tập</button></div><div class="acts"><button class="soft" id="drop">Bỏ set này</button></div>${s.r?`<details style="margin-top:16px"${s.reps?'':' open'}><summary>Số đo của set này</summary><p class="soft" id="rep"></p></details>`:''}</div></div>`;
+  if(s.r)$('rep').textContent=s.r+' Nếu đếm sai, chụp màn hình này gửi Claude.';
   const ch=n=>{s.reps=Math.max(0,s.reps+n);save();refresh()};$('m').onclick=()=>ch(-1);$('p').onclick=()=>ch(1);
   $('again').onclick=start;$('fin').onclick=()=>finish(s.s);
   $('drop').onclick=()=>{S.sets=S.sets.filter(x=>x!==s);save();close();toast('Đã bỏ set vừa rồi.','Hoàn tác',()=>{S.sets.push(s);S.sets.sort((a,b)=>a.t-b.t);save();render()})}};
